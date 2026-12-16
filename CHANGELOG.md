@@ -1,3 +1,9 @@
+## v0.1.3 (2026-12-16)
+
+### Fix
+
+- **sesame_ble**: fail clearly when no Bluetooth scanner sees the lock
+
 ## v0.1.2 (2026-08-02)
 
 ### Feat
