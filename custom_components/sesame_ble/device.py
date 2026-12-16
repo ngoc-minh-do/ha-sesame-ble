@@ -129,9 +129,15 @@ class SesameDevice:
         ble_device = async_ble_device_from_address(
             self._hass, self._address, connectable=True
         )
+        if ble_device is None:
+            raise RuntimeError(
+                f"Sesame {self._address} not found by any Bluetooth scanner; "
+                "check that a Bluetooth adapter or ESPHome Bluetooth proxy is online "
+                "and the lock is advertising"
+            )
         self._client = await establish_connection(
             BleakClient,
-            ble_device or self._address,
+            ble_device,
             self._address,
             disconnected_callback=self._on_disconnect,
             max_attempts=3,
