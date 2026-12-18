@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.1.5] - 2026-12-18
+
+### Changed
+
+- **deps-dev**: bump commitizen from 4.17.0 to 4.20.1
+- **deps**: bump the uv group across 1 directory with 3 updates
+- **deps-dev**: bump pre-commit from 4.6.0 to 4.7.0
+- **deps-dev**: bump ruff from 0.15.21 to 0.17.7
+- **deps-dev**: bump pyright from 1.1.411 to 1.1.414
+- **deps**: bump ruff-pre-commit from v0.15.21 to 0.17.7
+
+### Fixed
+
+- restore changelog format and release tooling
+
+
 ## [v0.1.4] - 2026-12-18
 
 ### Added

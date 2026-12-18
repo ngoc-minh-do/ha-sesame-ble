@@ -340,12 +340,12 @@ class SesameDevice:
         if client is not None and client.is_connected:
             try:
                 await client.stop_notify(RX_UUID)
-            except Exception:
-                pass
+            except Exception:  # best-effort cleanup
+                LOGGER.debug("Failed to stop notifications for %s", self._address, exc_info=True)
             try:
                 await client.disconnect()
-            except Exception:
-                pass
+            except Exception:  # best-effort cleanup
+                LOGGER.debug("Failed to disconnect %s", self._address, exc_info=True)
         self._state = STATE_DISCONNECTED
         self._logged_in.clear()
         LOGGER.debug("Disconnected from %s", self._address)

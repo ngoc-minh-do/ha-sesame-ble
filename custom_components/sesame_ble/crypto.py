@@ -50,10 +50,10 @@ class AppKey:
         fixed_header = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d03010703420004")
         remote_pk = serialization.load_der_public_key(fixed_header + remote_pubkey)
         if not isinstance(remote_pk, ec.EllipticCurvePublicKey):
-            raise ValueError("Remote key is not an EC public key")
+            raise TypeError("Remote key is not an EC public key")
         local_sk = serialization.load_der_private_key(self._secretKey, password=None)
         if not isinstance(local_sk, ec.EllipticCurvePrivateKey):
-            raise ValueError("Local key is not an EC private key")
+            raise TypeError("Local key is not an EC private key")
         return local_sk.exchange(ec.ECDH(), remote_pk)
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import uuid
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from .const import (
     CONF_MODEL,
@@ -111,8 +111,13 @@ class CHSesame2MechSettings:
         return self._unlockPosition
 
 
+class _ProductModel(TypedDict):
+    deviceModel: str
+    isLocker: bool
+
+
 class CHProductModel:
-    _models = {
+    _models: ClassVar[dict[int, _ProductModel]] = {
         0: {"deviceModel": "sesame_2", "isLocker": True},
         1: {"deviceModel": "wm_2", "isLocker": False},
         2: {"deviceModel": "ssmbot_1", "isLocker": False},
@@ -120,7 +125,7 @@ class CHProductModel:
         4: {"deviceModel": "sesame_4", "isLocker": True},
     }
 
-    _name_map = {
+    _name_map: ClassVar[dict[int, str]] = {
         0: "Sesame 3",
         1: "Wifi Module 2",
         2: "Sesame Bot 1",
@@ -168,7 +173,7 @@ class BLEAdvertisement:
         else:
             try:
                 self._deviceId = uuid.UUID(bytes=base64.b64decode((dev.name or "") + "=="))
-            except Exception:
+            except TypeError, ValueError:
                 self._deviceId = None
 
     @property

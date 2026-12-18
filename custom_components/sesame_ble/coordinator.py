@@ -108,7 +108,7 @@ class SesameCoordinator(DataUpdateCoordinator[SesameState]):
                     return
                 except asyncio.CancelledError:
                     raise
-                except Exception as err:
+                except Exception as err:  # noqa: BLE001 - retry any connect/auth failure
                     LOGGER.debug(
                         "Reconnect to %s failed (attempt %d): %s",
                         self.address,

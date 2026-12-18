@@ -71,7 +71,7 @@ class BleCommunicationType(Enum):
 class BlePacketType(Enum):
     APPEND_ONLY = 0
     isStart = 1
-    NotStart = 0
+    NotStart = APPEND_ONLY
 
 
 class BleCmdResultCode(Enum):

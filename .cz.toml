@@ -1,11 +1,12 @@
 [tool.commitizen]
-name = "cz_conventional_commits"
+name = "cz_customize"
 tag_format = "v$version"
 version_scheme = "semver2"
 version_provider = "pep621"
 update_changelog_on_bump = true
 changelog_incremental = true
 template = "changelog.j2"
+annotated_tag = true
 major_version_zero = true
 change_type_order = ["Added", "Changed", "Fixed"]
 version_files = [
@@ -19,5 +20,20 @@ pre_bump_hooks = [
 [tool.commitizen.change_type_map]
 feat = "Added"
 fix = "Fixed"
-refactor = "Changed"
+build = "Changed"
+chore = "Changed"
+ci = "Changed"
+docs = "Changed"
 perf = "Changed"
+refactor = "Changed"
+revert = "Changed"
+style = "Changed"
+test = "Changed"
+
+[tool.commitizen.customize]
+message_template = "{{change_type}}{% if scope %}({{scope}}){% endif %}: {{subject}}"
+example = "feat(sesame_ble): add sample feature"
+schema = "<type>(<scope>): <subject>"
+schema_pattern = '''(?s)(build|bump|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\(\S+\))?!?: ([^\n\r]+)((\n\n.*)|(\s*))?$'''
+commit_parser = '''^((?P<change_type>feat|fix|refactor|perf|docs|test|chore|ci|build|style|revert|BREAKING CHANGE)(?:\((?P<scope>[^()\r\n]*)\)|\()?(?P<breaking>!)?):\s(?P<message>.*)?'''
+changelog_pattern = '''^((BREAKING[\- ]CHANGE|\w+)(\(.+\))?!?):'''

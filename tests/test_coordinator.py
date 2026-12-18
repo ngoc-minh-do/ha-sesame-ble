@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Coroutine
-from typing import Any, TypeVar, cast
+from typing import Any, ClassVar, TypeVar, cast
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
@@ -42,7 +42,7 @@ class FakeHass:
 
 
 class FakeConfigEntry:
-    options: dict[str, Any] = {}
+    options: ClassVar[dict[str, Any]] = {}
     pref_disable_polling = False
 
     def async_on_unload(self, func: Callable[[], Any]) -> None:

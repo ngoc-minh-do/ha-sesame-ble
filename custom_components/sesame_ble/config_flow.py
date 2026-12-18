@@ -60,7 +60,7 @@ def _parse_discovery(
             manufacturer_data,
             discovery_info.rssi,
         )
-    except Exception as exc:
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
         LOGGER.warning(
             "BLE scan: failed to parse BLE advertisement for %s: %s",
             name,
@@ -161,7 +161,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             try:
                 secret_hex, pubkey_hex, key_index_hex = decode_sk(sk_value)
-            except Exception:
+            except TypeError, ValueError:
                 errors[CONF_SECRET_KEY] = "invalid_sk"
             else:
                 device_info = self._selected_device or {}

@@ -1,6 +1,6 @@
 [project]
 name = "ha-sesame-ble"
-version = "0.1.4"
+version = "0.1.5"
 description = "Home Assistant custom integration for Sesame smart locks via Bluetooth Low Energy"
 readme = "README.md"
 requires-python = ">=3.14"
