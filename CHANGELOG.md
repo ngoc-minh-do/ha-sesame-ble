@@ -1,10 +1,35 @@
-## v0.1.3 (2026-12-16)
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Unit tests for coordinator reconnect/resync and device session handling
+- CI workflow (lint, format, typecheck, tests, build), pre-commit hooks, and Dependabot config
+- `uv_build` packaging metadata and Open Source project files (security, conduct, PR template)
+
+### Changed
+
+- Updated documentation for reconnect behavior and tests
+- Aligned Ruff, Pyright, pytest, and pre-commit configuration
+
+### Fixed
+
+- Automatic BLE reconnect and state re-sync after disconnect or stale session
+- Pyright type errors across config flow, crypto, device, and entities
+
+## [0.1.3] - 2026-12-16
 
 ### Fix
 
 - **sesame_ble**: fail clearly when no Bluetooth scanner sees the lock
 
-## v0.1.2 (2026-08-02)
+## [0.1.2] - 2026-08-02
 
 ### Feat
 
@@ -15,7 +40,7 @@
 
 - remove bleak deps from manifest.json requirements
 
-## v0.1.1 (2026-07-26)
+## [0.1.1] - 2026-07-26
 
 ### Fix
 
@@ -25,7 +50,7 @@
 
 - modernlize code way
 
-## v0.1.0 (2026-07-15)
+## [0.1.0] - 2026-07-15
 
 ### Added
 
@@ -38,27 +63,9 @@
 - command queuing and chunked BLE transmission
 - RSSI-based device sorting
 - GitHub issue templates, CONTRIBUTING, LICENSE
-- HACS configuration and brand images
-- pre-commit hooks for ruff linting and formatting
-- Makefile with install/lint/format/typecheck/fix/clean targets
-- CI workflows for GitHub Actions
 
-### Fix
-
-- InvalidTag exception handling during BLE notifications
-- session staleness when decrypt fails with InvalidTag
-- wrong lock binary sensor state
-- config flow translation
-- BleTransmitter.getChunk() bug when fragments > 0
-- rssi not coming from device
-
-### Changed
-
-- migrated from persistent connection to on-demand connect pattern
-- refactored entities to use DataUpdateCoordinator + CoordinatorEntity
-- improved status parsing and logging
-- timed connection timeout values
-- renamed integration to "Sesame BLE"
-- sorted manifest keys
-- modernlized code patterns
-- aligned protocol with Android SDK reference
+[Unreleased]: https://github.com/ngoc-minh-do/ha-sesame-ble/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/ngoc-minh-do/ha-sesame-ble/releases/tag/v0.1.3
+[0.1.2]: https://github.com/ngoc-minh-do/ha-sesame-ble/releases/tag/v0.1.2
+[0.1.1]: https://github.com/ngoc-minh-do/ha-sesame-ble/releases/tag/v0.1.1
+[0.1.0]: https://github.com/ngoc-minh-do/ha-sesame-ble/releases/tag/v0.1.0

@@ -39,7 +39,7 @@ Home Assistant custom integration for Sesame smart locks via BLE. Fully local.
 
 - **Tests**: `tests/` runs with `make check` / `uv run pytest`; fake devices cover coordinator reconnect and session handling without hardware
 - **Manual verification**: copy `custom_components/sesame_ble/` into HA config's `custom_components/` and restart HA
-- CI: `CI` workflow runs lint, format check, pyright, pytest, and `uv build` on push/PR; HACS Action + hassfest on push/PR to `master`; manifest-version check on tags; `.github/dependabot.yml` updates `github-actions`, `uv`, and `pre-commit` weekly
+- CI: `CI` workflow runs `make check` and `uv build` on push/PR plus commit-lint on PR; HACS Action + hassfest on push/PR to `master`; manifest-version check on tags; `.github/dependabot.yml` updates `github-actions`, `uv`, and `pre-commit` weekly
 - `NOTE.md` has user-local deployment commands (Proxmox-specific, not portable)
 - Add your own `NOTE.md` (it's gitignored) for dev workflow notes
 

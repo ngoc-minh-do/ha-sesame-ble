@@ -18,6 +18,12 @@ venv/
 dist/
 build/
 
+.pytest_cache/
+.ruff_cache/
+.pyright_cache/
+.coverage
+htmlcov/
+
 .serena
 
 /sesame/

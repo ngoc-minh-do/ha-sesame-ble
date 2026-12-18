@@ -4,7 +4,23 @@ version = "0.1.3"
 description = "Home Assistant custom integration for Sesame smart locks via Bluetooth Low Energy"
 readme = "README.md"
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ngoc-minh-do" }]
+keywords = ["home-assistant", "hacs", "sesame", "bluetooth", "smart-lock"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Home Automation",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ngoc-minh-do/ha-sesame-ble"
+Repository = "https://github.com/ngoc-minh-do/ha-sesame-ble"
+Issues = "https://github.com/ngoc-minh-do/ha-sesame-ble/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.14,<0.14.0"]
