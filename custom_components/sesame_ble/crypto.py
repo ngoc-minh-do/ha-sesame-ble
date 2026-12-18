@@ -47,9 +47,7 @@ class AppKey:
         return pk[27:]
 
     def ecdh(self, remote_pubkey: bytes) -> bytes:
-        fixed_header = bytes.fromhex(
-            "3059301306072a8648ce3d020106082a8648ce3d03010703420004"
-        )
+        fixed_header = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d03010703420004")
         remote_pk = serialization.load_der_public_key(fixed_header + remote_pubkey)
         if not isinstance(remote_pk, ec.EllipticCurvePublicKey):
             raise ValueError("Remote key is not an EC public key")

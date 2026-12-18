@@ -12,8 +12,9 @@ Home Assistant custom integration for Sesame smart locks via BLE. Fully local.
 - **Tests**: `uv run pytest`
 - **Full check**: `make check` (runs lint + format-check + typecheck + test)
 - **Auto-fix**: `make fix` (ruff check --fix + ruff format)
-- **Pre-commit**: ruff (check --fix + format) and commitizen for commit messages (no pyright). Run `make install` to set up.
+- **Pre-commit**: ruff (check --fix + format), `uv-lock`, local pyright, and commitizen for commit messages. Run `make install` to set up; `make hooks-update` updates hook revisions.
 - **Dependencies**: Declared in `pyproject.toml` under `[dependency-groups] dev`
+- **Build**: `uv build` works via `uv_build` (`custom_components.sesame_ble` namespace layout); CI also runs it
 
 ## Repo structure
 
@@ -22,7 +23,6 @@ Home Assistant custom integration for Sesame smart locks via BLE. Fully local.
 | `custom_components/sesame_ble/` | **The only thing that matters** — HA integration dir |
 | `tests/` | Unit tests (pytest collects `unittest` cases; no lock/hardware required) |
 | `sesame/` | Decompiled Android SDK sources (reference, gitignored) |
-| `main.py` | Placeholder, no real code |
 
 ## Architecture
 
@@ -39,7 +39,7 @@ Home Assistant custom integration for Sesame smart locks via BLE. Fully local.
 
 - **Tests**: `tests/` runs with `make check` / `uv run pytest`; fake devices cover coordinator reconnect and session handling without hardware
 - **Manual verification**: copy `custom_components/sesame_ble/` into HA config's `custom_components/` and restart HA
-- CI validates with HACS Action + hassfest on push/PR to `master`, plus manifest-version check on tags
+- CI: `CI` workflow runs lint, format check, pyright, pytest, and `uv build` on push/PR; HACS Action + hassfest on push/PR to `master`; manifest-version check on tags
 - `NOTE.md` has user-local deployment commands (Proxmox-specific, not portable)
 - Add your own `NOTE.md` (it's gitignored) for dev workflow notes
 

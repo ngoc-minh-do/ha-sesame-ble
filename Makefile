@@ -1,4 +1,4 @@
-.PHONY: install lint format format-check typecheck test check fix clean precommit release
+.PHONY: install lint format format-check typecheck test audit check fix clean precommit hooks-update release
 
 install:
 	uv sync
@@ -12,6 +12,9 @@ format:
 
 typecheck:
 	uv run pyright
+
+audit:
+	uv audit --locked
 
 check: lint format-check typecheck test
 
@@ -28,10 +31,13 @@ fix:
 precommit:
 	uv run pre-commit run --all-files
 
+hooks-update:
+	uv run pre-commit autoupdate
+
 release:
 	uv run cz bump $(if $(VERSION),$(VERSION),) --no-verify
 	git push --follow-tags
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
-	rm -rf .ruff_cache .pyright_cache
+	rm -rf .ruff_cache .pyright_cache .pytest_cache

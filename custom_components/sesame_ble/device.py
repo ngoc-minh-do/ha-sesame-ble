@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import cmac
@@ -128,9 +129,7 @@ class SesameDevice:
             self.session_stale,
         )
 
-        ble_device = async_ble_device_from_address(
-            self._hass, self._address, connectable=True
-        )
+        ble_device = async_ble_device_from_address(self._hass, self._address, connectable=True)
         if ble_device is None:
             raise RuntimeError(
                 f"Sesame {self._address} not found by any Bluetooth scanner; "
@@ -163,9 +162,7 @@ class SesameDevice:
 
     def _on_disconnect(self, client: BleakClient) -> None:
         if client is not self._client:
-            LOGGER.debug(
-                "Ignoring disconnect from superseded client for %s", self._address
-            )
+            LOGGER.debug("Ignoring disconnect from superseded client for %s", self._address)
             return
         LOGGER.debug("BLE transport dropped by %s", self._address)
         self._state = STATE_DISCONNECTED
@@ -187,9 +184,7 @@ class SesameDevice:
             await client.write_gatt_char(tx_char, chunk, response=False)
             chunk = self._tx_buffer.getChunk()
 
-    async def _send_command(
-        self, payload: BlePayload, is_cipher: BleCommunicationType
-    ) -> None:
+    async def _send_command(self, payload: BlePayload, is_cipher: BleCommunicationType) -> None:
         if is_cipher == BleCommunicationType.ciphertext:
             if self._cipher is None:
                 raise RuntimeError("Cipher not initialized")

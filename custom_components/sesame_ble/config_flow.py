@@ -7,7 +7,6 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
@@ -31,12 +30,12 @@ from .const import (
     CONF_REFRESH_INTERVAL,
     CONF_SECRET_KEY,
     DEFAULT_REFRESH_INTERVAL,
-    LOGIN_TIMEOUT,
     DOMAIN,
+    LOGIN_TIMEOUT,
     SERVICE_UUID,
 )
 from .device import SesameDevice
-from .helpers import CHProductModel, BLEAdvertisement, decode_sk
+from .helpers import BLEAdvertisement, CHProductModel, decode_sk
 
 LOGGER = logging.getLogger(__name__)
 
@@ -116,9 +115,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._discovered_devices: dict[str, dict[str, Any]] = {}
         self._selected_device: dict[str, Any] | None = None
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -156,9 +153,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_secret(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_secret(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -190,9 +185,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     )
 
         device_name = (
-            self._selected_device.get("name", "Unknown")
-            if self._selected_device
-            else "Unknown"
+            self._selected_device.get("name", "Unknown") if self._selected_device else "Unknown"
         )
 
         data_schema = vol.Schema(
@@ -217,7 +210,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         try:
             await device.connect()
             await asyncio.wait_for(device.authenticate(), timeout=LOGIN_TIMEOUT)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             errors["base"] = "timeout"
         except Exception:
             LOGGER.exception("Connection test failed for %s", address)
@@ -251,9 +244,7 @@ class SesameBleOptionsFlow(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._config_entry = config_entry
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -261,9 +252,7 @@ class SesameBleOptionsFlow(config_entries.OptionsFlow):
                 data={CONF_REFRESH_INTERVAL: int(user_input[CONF_REFRESH_INTERVAL])}
             )
 
-        current = self._config_entry.options.get(
-            CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL
-        )
+        current = self._config_entry.options.get(CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL)
 
         data_schema = vol.Schema(
             {

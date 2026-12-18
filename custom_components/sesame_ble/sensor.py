@@ -33,9 +33,7 @@ class SesameBleBatterySensor(CoordinatorEntity[SesameCoordinator], SensorEntity)
     _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(
-        self, coordinator: SesameCoordinator, entry: SesameConfigEntry
-    ) -> None:
+    def __init__(self, coordinator: SesameCoordinator, entry: SesameConfigEntry) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.address}_battery"
         self._attr_device_info = get_device_info(coordinator, entry)

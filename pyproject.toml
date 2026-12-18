@@ -6,6 +6,15 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []
 
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "custom_components.sesame_ble"
+module-root = "."
+namespace = true
+
 [dependency-groups]
 dev = [
     "commitizen>=4.17.0",
@@ -16,6 +25,19 @@ dev = [
     "ruff>=0.15.21",
 ]
 
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "PT"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = ["--strict-markers"]

@@ -27,9 +27,7 @@ async def async_setup_entry(
 class SesameBleLock(CoordinatorEntity[SesameCoordinator], LockEntity):  # pyright: ignore[reportIncompatibleVariableOverride]
     _attr_has_entity_name = True
 
-    def __init__(
-        self, coordinator: SesameCoordinator, entry: SesameConfigEntry
-    ) -> None:
+    def __init__(self, coordinator: SesameCoordinator, entry: SesameConfigEntry) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.address}_lock"
         self._attr_device_info = get_device_info(coordinator, entry)
@@ -58,12 +56,10 @@ class SesameBleLock(CoordinatorEntity[SesameCoordinator], LockEntity):  # pyrigh
 
         target = mech_status.getTarget()
         self._attr_is_locking = (
-            target == data.mech_settings.getLockPosition()
-            and not mech_status.isInLockRange()
+            target == data.mech_settings.getLockPosition() and not mech_status.isInLockRange()
         )
         self._attr_is_unlocking = (
-            target == data.mech_settings.getUnlockPosition()
-            and not mech_status.isInUnlockRange()
+            target == data.mech_settings.getUnlockPosition() and not mech_status.isInUnlockRange()
         )
 
     async def async_lock(self, **kwargs: Any) -> None:

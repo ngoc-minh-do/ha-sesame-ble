@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Callable, Coroutine, TypeVar, cast
+from collections.abc import Callable, Coroutine
+from typing import Any, TypeVar, cast
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
+
+import pytest
 
 from custom_components.sesame_ble.coordinator import SesameCoordinator
 from custom_components.sesame_ble.helpers import (
@@ -52,9 +55,7 @@ class FakeSesameDevice:
         self.connected = True
         self.session_stale = False
         self.mech_status: CHSesame2MechStatus | None = status
-        self.mech_settings: CHSesame2MechSettings | None = CHSesame2MechSettings(
-            bytes(4)
-        )
+        self.mech_settings: CHSesame2MechSettings | None = CHSesame2MechSettings(bytes(4))
         self.status_after_reconnect = status
         self.fail_connect_attempts = 0
         self.connect_calls = 0
@@ -124,7 +125,6 @@ class SesameCoordinatorReconnectTests(IsolatedAsyncioTestCase):
 
     async def _wait_for_reconnect(self) -> None:
         task = self.coordinator._reconnect_task
-        self.assertIsNotNone(task)
         assert task is not None
         await asyncio.wait_for(task, timeout=1)
 
@@ -134,66 +134,60 @@ class SesameCoordinatorReconnectTests(IsolatedAsyncioTestCase):
         self.device.status_after_reconnect = _status(locked=True)
         initial_calls = self.listener_calls
 
-        with patch(
-            "custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0
-        ):
+        with patch("custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0):
             self.device.drop_connection()
-            self.assertFalse(self.coordinator.last_update_success)
+            assert not self.coordinator.last_update_success
             await self._wait_for_reconnect()
 
-        self.assertTrue(self.coordinator.last_update_success)
-        self.assertGreater(self.listener_calls, initial_calls)
-        self.assertEqual(self.device.connect_calls, 1)
+        assert self.coordinator.last_update_success
+        assert self.listener_calls > initial_calls
+        assert self.device.connect_calls == 1
         data = self.coordinator.data
-        assert data is not None and data.mech_status is not None
-        self.assertTrue(data.mech_status.isLocked())
+        assert data is not None
+        assert data.mech_status is not None
+        assert data.mech_status.isLocked()
 
     async def test_stale_session_disconnects_then_reconnects(self) -> None:
         self.device.status_after_reconnect = _status(locked=True)
 
-        with patch(
-            "custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0
-        ):
+        with patch("custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0):
             self.device.session_stale = True
             self.device.notify()
-            self.assertFalse(self.coordinator.last_update_success)
+            assert not self.coordinator.last_update_success
             await self._wait_for_reconnect()
 
-        self.assertEqual(self.device.disconnect_calls, 1)
-        self.assertEqual(self.device.connect_calls, 1)
-        self.assertTrue(self.coordinator.is_connected)
+        assert self.device.disconnect_calls == 1
+        assert self.device.connect_calls == 1
+        assert self.coordinator.is_connected
         data = self.coordinator.data
-        assert data is not None and data.mech_status is not None
-        self.assertTrue(data.mech_status.isLocked())
+        assert data is not None
+        assert data.mech_status is not None
+        assert data.mech_status.isLocked()
 
     async def test_reconnect_retries_until_success(self) -> None:
         self.device.status_after_reconnect = _status(locked=True)
         self.device.fail_connect_attempts = 2
 
-        with patch(
-            "custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0
-        ):
+        with patch("custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 0):
             self.device.drop_connection()
             await self._wait_for_reconnect()
 
-        self.assertEqual(self.device.connect_calls, 3)
-        self.assertTrue(self.coordinator.last_update_success)
+        assert self.device.connect_calls == 3
+        assert self.coordinator.last_update_success
         data = self.coordinator.data
-        assert data is not None and data.mech_status is not None
-        self.assertTrue(data.mech_status.isLocked())
+        assert data is not None
+        assert data.mech_status is not None
+        assert data.mech_status.isLocked()
 
     async def test_shutdown_cancels_pending_reconnect(self) -> None:
-        with patch(
-            "custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 60
-        ):
+        with patch("custom_components.sesame_ble.coordinator.RECONNECT_INITIAL_DELAY", 60):
             self.device.drop_connection()
             task = self.coordinator._reconnect_task
-            self.assertIsNotNone(task)
             assert task is not None
             await asyncio.sleep(0)
             await self.coordinator.shutdown()
 
-            with self.assertRaises(asyncio.CancelledError):
+            with pytest.raises(asyncio.CancelledError):
                 await task
 
-            self.assertIsNone(self.coordinator._reconnect_task)
+            assert self.coordinator._reconnect_task is None

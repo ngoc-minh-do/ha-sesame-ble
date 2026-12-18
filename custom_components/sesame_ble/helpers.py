@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import base64
 import uuid
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 from .const import (
+    CONF_MODEL,
+    DOMAIN,
     BleCmdResultCode,
     BleCommunicationType,
     BleItemCode,
     BleOpCode,
     BlePacketType,
-    CONF_MODEL,
-    DOMAIN,
 )
 
 if TYPE_CHECKING:
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
 
 class CHSesame2MechStatus:
-    def __init__(self, rawdata: Union[bytes, str]) -> None:
+    def __init__(self, rawdata: bytes | str) -> None:
         if isinstance(rawdata, str):
             data = bytes.fromhex(rawdata)
         elif isinstance(rawdata, bytes):
@@ -35,12 +35,8 @@ class CHSesame2MechStatus:
         self._data = data
         self._batteryVoltage = int.from_bytes(data[0:2], "little") * 7.2 / 1023
         _raw_target = int.from_bytes(data[2:4], "little", signed=True)
-        self._target: int | None = (
-            None if _raw_target == -32768 else int(_raw_target * 360 / 1024)
-        )
-        self._position = int(
-            int.from_bytes(data[4:6], "little", signed=True) * 360 / 1024
-        )
+        self._target: int | None = None if _raw_target == -32768 else int(_raw_target * 360 / 1024)
+        self._position = int(int.from_bytes(data[4:6], "little", signed=True) * 360 / 1024)
         self._retcode = data[6]
         self._isInLockRange = (data[7] & 2) != 0
         self._isInUnlockRange = (data[7] & 4) != 0
@@ -93,7 +89,7 @@ class CHSesame2MechStatus:
 
 
 class CHSesame2MechSettings:
-    def __init__(self, rawdata: Union[bytes, str]) -> None:
+    def __init__(self, rawdata: bytes | str) -> None:
         if isinstance(rawdata, str):
             data = bytes.fromhex(rawdata)
         elif isinstance(rawdata, bytes):
@@ -101,12 +97,8 @@ class CHSesame2MechSettings:
         else:
             raise TypeError("Invalid mech settings data")
 
-        self._lockPosition = int(
-            int.from_bytes(data[0:2], "little", signed=True) * 360 / 1024
-        )
-        self._unlockPosition = int(
-            int.from_bytes(data[2:4], "little", signed=True) * 360 / 1024
-        )
+        self._lockPosition = int(int.from_bytes(data[0:2], "little", signed=True) * 360 / 1024)
+        self._unlockPosition = int(int.from_bytes(data[2:4], "little", signed=True) * 360 / 1024)
 
     @property
     def isConfigured(self) -> bool:
@@ -159,15 +151,11 @@ class CHProductModel:
 
     @property
     def displayName(self) -> str:
-        return self._name_map.get(
-            self._product_type, f"Sesame (type {self._product_type})"
-        )
+        return self._name_map.get(self._product_type, f"Sesame (type {self._product_type})")
 
 
 class BLEAdvertisement:
-    def __init__(
-        self, dev: BLEDevice, manufacturer_data: dict, rssi: int = -100
-    ) -> None:
+    def __init__(self, dev: BLEDevice, manufacturer_data: dict, rssi: int = -100) -> None:
         self._address = dev.address
         self._device = dev
         self._rssi = rssi
@@ -176,14 +164,10 @@ class BLEAdvertisement:
         self._isRegistered = (self._advBytes[2] & 1) > 0
 
         if self._product_type == 1:
-            self._deviceId = uuid.UUID(
-                "00000000055afd810001" + self._advBytes[3:9].hex()
-            )
+            self._deviceId = uuid.UUID("00000000055afd810001" + self._advBytes[3:9].hex())
         else:
             try:
-                self._deviceId = uuid.UUID(
-                    bytes=base64.b64decode((dev.name or "") + "==")
-                )
+                self._deviceId = uuid.UUID(bytes=base64.b64decode((dev.name or "") + "=="))
             except Exception:
                 self._deviceId = None
 
@@ -240,11 +224,7 @@ class BleTransmitter:
         else:
             packet_type = BlePacketType.NotStart
 
-        comm_bits = (
-            self._segment_type.value
-            if remaining == 0
-            else BlePacketType.APPEND_ONLY.value
-        )
+        comm_bits = self._segment_type.value if remaining == 0 else BlePacketType.APPEND_ONLY.value
 
         header = bytes([packet_type.value | (comm_bits << 1)])
         return header + chunk

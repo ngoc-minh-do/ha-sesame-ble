@@ -1,17 +1,22 @@
 repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.21
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.14.0
+    hooks:
+      - id: uv-lock
   - repo: local
     hooks:
-      - id: ruff
-        name: ruff
-        entry: uv run ruff check --fix
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
         language: system
-        types: [python]
-        stages: [pre-commit]
-      - id: ruff-format
-        name: ruff-format
-        entry: uv run ruff format
-        language: system
-        types: [python]
+        pass_filenames: false
+        files: ^(custom_components/|tests/|pyproject\.toml$)
         stages: [pre-commit]
       - id: commitizen
         name: commitizen

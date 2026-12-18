@@ -37,11 +37,11 @@ class SesameDeviceDisconnectTests(TestCase):
         device._client = cast(Any, current_client)
 
         device._on_disconnect(cast(Any, old_client))
-        self.assertEqual(notifications, 0)
-        self.assertTrue(device.is_connected)
+        assert notifications == 0
+        assert device.is_connected
 
         device._on_disconnect(cast(Any, current_client))
-        self.assertEqual(notifications, 1)
+        assert notifications == 1
 
 
 class SesameDeviceStaleNotifyTests(IsolatedAsyncioTestCase):
@@ -66,8 +66,8 @@ class SesameDeviceStaleNotifyTests(IsolatedAsyncioTestCase):
         device._cipher = cast(Any, FakeCipher())
 
         await device._on_notify(cast(Any, None), bytearray(b"x"))
-        self.assertTrue(device.session_stale)
-        self.assertEqual(notifications, 1)
+        assert device.session_stale
+        assert notifications == 1
 
         await device._on_notify(cast(Any, None), bytearray(b"x"))
-        self.assertEqual(notifications, 1)
+        assert notifications == 1
