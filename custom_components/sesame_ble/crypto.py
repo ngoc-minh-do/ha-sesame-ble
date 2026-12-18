@@ -1,5 +1,7 @@
 """Cryptographic primitives for Sesame OS2 BLE protocol."""
 
+from __future__ import annotations
+
 import secrets
 from typing import ClassVar
 

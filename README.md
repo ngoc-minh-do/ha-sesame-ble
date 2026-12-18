@@ -9,7 +9,7 @@ Home Assistant custom integration for [CANDY HOUSE](https://jp.candyhouse.co/) S
 ## Requirements
 
 - Home Assistant with the [Bluetooth](https://www.home-assistant.io/integrations/bluetooth/) integration enabled
-- A working BLE adapter (built-in or USB dongle) in range of the lock
+- A working BLE adapter (built-in or USB dongle) or an ESPHome Bluetooth proxy in range of the lock
 
 ## Installation
 
@@ -60,13 +60,13 @@ Once added, you can configure the integration via **Options** (gear icon on the 
 
 | Option | Default | Description |
 |---|---|---|
-| Refresh interval | Off | How often to poll the lock for status updates. Options: Off, 5min, 10min, 30min, 60min |
+| Refresh interval | Off | How often the coordinator refreshes its state, reconnecting if the link is down or the session is stale. Options: Off, 5min, 10min, 30min, 60min |
 
-When refresh is disabled, status updates are received on-demand when you lock/unlock, and via BLE notifications from the device.
+Status changes are pushed over BLE while connected. If the connection drops or the encrypted session goes stale, the lock and battery entities become unavailable, the integration reconnects automatically with backoff (5 s up to 5 min), and state is re-synced from the login response.
 
 ## How It Works
 
-The integration connects to the lock on demand (not persistently) to conserve battery on both the lock and your HA host. The protocol uses:
+The integration establishes a BLE connection during setup and keeps it open to receive status notifications. If the link drops (for example, another Bluetooth central connects or the lock goes out of range), it reconnects automatically with exponential backoff and re-syncs the lock state and battery level. The protocol uses:
 
 - **ECDH** (P-256 curve) for session key exchange
 - **AES-CCM** for encrypted BLE communication
