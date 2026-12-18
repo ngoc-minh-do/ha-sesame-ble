@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.lock import LockEntity
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -23,7 +23,8 @@ async def async_setup_entry(
     async_add_entities([SesameBleLock(coordinator, entry)])
 
 
-class SesameBleLock(CoordinatorEntity[SesameCoordinator], LockEntity):
+# CoordinatorEntity.available is a property while Entity.available is a cached_property.
+class SesameBleLock(CoordinatorEntity[SesameCoordinator], LockEntity):  # pyright: ignore[reportIncompatibleVariableOverride]
     _attr_has_entity_name = True
 
     def __init__(
@@ -32,38 +33,37 @@ class SesameBleLock(CoordinatorEntity[SesameCoordinator], LockEntity):
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.address}_lock"
         self._attr_device_info = get_device_info(coordinator, entry)
+        self._sync_state()
 
-    @property
-    def is_locked(self) -> bool | None:
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._sync_state()
+        super()._handle_coordinator_update()
+
+    def _sync_state(self) -> None:
         data = self.coordinator.data
         if data is None or data.mech_status is None:
-            return None
-        return data.mech_status.isLocked()
+            self._attr_is_locked = None
+            self._attr_is_locking = False
+            self._attr_is_unlocking = False
+            return
 
-    @property
-    def is_locking(self) -> bool:
-        data = self.coordinator.data
-        if data is None or data.mech_status is None:
-            return False
-        target = data.mech_status.getTarget()
+        mech_status = data.mech_status
+        self._attr_is_locked = mech_status.isLocked()
+
         if data.mech_settings is None:
-            return False
-        return (
+            self._attr_is_locking = False
+            self._attr_is_unlocking = False
+            return
+
+        target = mech_status.getTarget()
+        self._attr_is_locking = (
             target == data.mech_settings.getLockPosition()
-            and not data.mech_status.isInLockRange()
+            and not mech_status.isInLockRange()
         )
-
-    @property
-    def is_unlocking(self) -> bool:
-        data = self.coordinator.data
-        if data is None or data.mech_status is None:
-            return False
-        target = data.mech_status.getTarget()
-        if data.mech_settings is None:
-            return False
-        return (
+        self._attr_is_unlocking = (
             target == data.mech_settings.getUnlockPosition()
-            and not data.mech_status.isInUnlockRange()
+            and not mech_status.isInUnlockRange()
         )
 
     async def async_lock(self, **kwargs: Any) -> None:

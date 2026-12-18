@@ -1,6 +1,7 @@
 """Cryptographic primitives for Sesame OS2 BLE protocol."""
 
 import secrets
+from typing import ClassVar
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -12,11 +13,11 @@ class AppKey:
         raise NotImplementedError("Use AppKeyFactory.get_instance() instead.")
 
     @classmethod
-    def __private_new__(cls):
+    def __private_new__(cls) -> AppKey:
         return cls.__private_init__(super().__new__(cls))
 
     @classmethod
-    def __private_init__(cls, self) -> None:
+    def __private_init__(cls, self: AppKey) -> AppKey:
         self._secretKey = ec.generate_private_key(ec.SECP256R1()).private_bytes(
             encoding=serialization.Encoding.DER,
             format=serialization.PrivateFormat.TraditionalOpenSSL,
@@ -47,23 +48,25 @@ class AppKey:
         fixed_header = bytes.fromhex(
             "3059301306072a8648ce3d020106082a8648ce3d03010703420004"
         )
-        remote_pk: ec.EllipticCurvePublicKey = serialization.load_der_public_key(
-            fixed_header + remote_pubkey
-        )
-        local_sk: ec.EllipticCurvePrivateKey = serialization.load_der_private_key(
-            self._secretKey, password=None
-        )
+        remote_pk = serialization.load_der_public_key(fixed_header + remote_pubkey)
+        if not isinstance(remote_pk, ec.EllipticCurvePublicKey):
+            raise ValueError("Remote key is not an EC public key")
+        local_sk = serialization.load_der_private_key(self._secretKey, password=None)
+        if not isinstance(local_sk, ec.EllipticCurvePrivateKey):
+            raise ValueError("Local key is not an EC private key")
         return local_sk.exchange(ec.ECDH(), remote_pk)
 
 
 class AppKeyFactory:
-    _instance = None
+    _instance: ClassVar[AppKey | None] = None
 
     @classmethod
     def get_instance(cls) -> AppKey:
-        if cls._instance is None:
-            cls._instance = AppKey.__private_new__()
-        return cls._instance
+        instance = cls._instance
+        if instance is None:
+            instance = AppKey.__private_new__()
+            cls._instance = instance
+        return instance
 
 
 class BleCipher:

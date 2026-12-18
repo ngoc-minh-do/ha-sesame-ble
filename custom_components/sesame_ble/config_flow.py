@@ -13,10 +13,11 @@ from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
     async_discovered_service_info,
 )
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -117,7 +118,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -134,7 +135,9 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         self._discovered_devices = {d[CONF_ADDRESS]: d for d in devices}
 
-        options = [{"value": d[CONF_ADDRESS], "label": d["name"]} for d in devices]
+        options: list[SelectOptionDict] = [
+            {"value": d[CONF_ADDRESS], "label": d["name"]} for d in devices
+        ]
 
         data_schema = vol.Schema(
             {
@@ -155,7 +158,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_secret(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -166,27 +169,25 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 errors[CONF_SECRET_KEY] = "invalid_sk"
             else:
-                if not errors:
-                    device_info = self._selected_device or {}
-                    errors = await self._test_connection(
-                        device_info.get(CONF_ADDRESS, ""),
-                        secret_hex,
-                        pubkey_hex,
-                        key_index_hex,
-                    )
-
-            if not errors and self._selected_device is not None:
-                return self.async_create_entry(
-                    title=self._selected_device["name"],
-                    data={
-                        CONF_ADDRESS: self._selected_device[CONF_ADDRESS],
-                        CONF_DEVICE_ID: self._selected_device[CONF_DEVICE_ID],
-                        CONF_KEY_INDEX: key_index_hex,
-                        CONF_SECRET_KEY: secret_hex,
-                        CONF_PUBLIC_KEY: pubkey_hex,
-                        CONF_MODEL: self._selected_device[CONF_MODEL],
-                    },
+                device_info = self._selected_device or {}
+                errors = await self._test_connection(
+                    device_info.get(CONF_ADDRESS, ""),
+                    secret_hex,
+                    pubkey_hex,
+                    key_index_hex,
                 )
+                if not errors and self._selected_device is not None:
+                    return self.async_create_entry(
+                        title=self._selected_device["name"],
+                        data={
+                            CONF_ADDRESS: self._selected_device[CONF_ADDRESS],
+                            CONF_DEVICE_ID: self._selected_device[CONF_DEVICE_ID],
+                            CONF_KEY_INDEX: key_index_hex,
+                            CONF_SECRET_KEY: secret_hex,
+                            CONF_PUBLIC_KEY: pubkey_hex,
+                            CONF_MODEL: self._selected_device[CONF_MODEL],
+                        },
+                    )
 
         device_name = (
             self._selected_device.get("name", "Unknown")
@@ -228,7 +229,7 @@ class SesameBleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
 
@@ -252,7 +253,7 @@ class SesameBleOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:

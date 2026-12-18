@@ -34,6 +34,7 @@ from .helpers import (
 
 if TYPE_CHECKING:
     from bleak import BleakClient
+    from bleak.backends.characteristic import BleakGATTCharacteristic
     from homeassistant.core import HomeAssistant
 
 LOGGER = logging.getLogger(__name__)
@@ -61,6 +62,7 @@ class SesameDevice:
         self._hass = hass
 
         self._client: BleakClient | None = None
+        self._tx_char: BleakGATTCharacteristic | None = None
         self._cipher: BleCipher | None = None
         self._sesame_token: bytes | None = None
         self._rx_buffer = BleReceiver()
@@ -148,8 +150,11 @@ class SesameDevice:
 
         for service in self._client.services:
             if service.uuid == SERVICE_UUID:
-                self._tx_char = service.get_characteristic(TX_UUID)
+                tx_char = service.get_characteristic(TX_UUID)
                 rx_char = service.get_characteristic(RX_UUID)
+                if tx_char is None or rx_char is None:
+                    raise RuntimeError("Sesame characteristics not found on device")
+                self._tx_char = tx_char
                 await self._client.start_notify(rx_char, self._on_notify)
                 LOGGER.debug("Subscribed to RX characteristic")
                 break
@@ -173,9 +178,13 @@ class SesameDevice:
     async def _transmit(self) -> None:
         if self._tx_buffer is None:
             return
+        client = self._client
+        tx_char = self._tx_char
+        if client is None or tx_char is None:
+            raise RuntimeError("Not connected to Sesame")
         chunk = self._tx_buffer.getChunk()
         while chunk is not None:
-            await self._client.write_gatt_char(self._tx_char, chunk, response=False)
+            await client.write_gatt_char(tx_char, chunk, response=False)
             chunk = self._tx_buffer.getChunk()
 
     async def _send_command(
@@ -231,7 +240,7 @@ class SesameDevice:
             BleCommunicationType.plaintext,
         )
 
-    async def _on_notify(self, _: int, data: bytearray) -> None:
+    async def _on_notify(self, _: BleakGATTCharacteristic, data: bytearray) -> None:
         comm_type, rawdata = self._rx_buffer.feed(bytes(data))
 
         if rawdata is None:
@@ -332,13 +341,14 @@ class SesameDevice:
         LOGGER.debug("Toggling %s", self._address)
 
     async def disconnect(self) -> None:
-        if self.is_connected:
+        client = self._client
+        if client is not None and client.is_connected:
             try:
-                await self._client.stop_notify(RX_UUID)
+                await client.stop_notify(RX_UUID)
             except Exception:
                 pass
             try:
-                await self._client.disconnect()
+                await client.disconnect()
             except Exception:
                 pass
         self._state = STATE_DISCONNECTED
