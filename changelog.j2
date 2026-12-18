@@ -1,0 +1,14 @@
+{# Commitizen changelog template for `make release`. #}
+{% set entries = tree | list %}
+{% for entry in entries %}
+## [{{ entry.version }}]{{ " - " ~ entry.date if entry.date else "" }}
+
+{% for change_key, changes in entry.changes.items() %}
+### {{ change_key }}
+
+{% for change in changes %}
+- {{ "**" ~ change.scope ~ "**: " if change.scope else "" }}{{ change.message }}
+{% endfor %}
+
+{% endfor %}
+{% endfor %}
