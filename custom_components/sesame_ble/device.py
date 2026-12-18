@@ -157,6 +157,11 @@ class SesameDevice:
             raise RuntimeError("Sesame service not found on device")
 
     def _on_disconnect(self, client: BleakClient) -> None:
+        if client is not self._client:
+            LOGGER.debug(
+                "Ignoring disconnect from superseded client for %s", self._address
+            )
+            return
         LOGGER.debug("BLE transport dropped by %s", self._address)
         self._state = STATE_DISCONNECTED
         self._logged_in.clear()
@@ -241,7 +246,9 @@ class SesameDevice:
                 notify = BleNotify(self._cipher.decrypt(rawdata))
             except InvalidTag:
                 LOGGER.debug("Skipping stale encrypted notification")
-                self._session_stale = True
+                if not self._session_stale:
+                    self._session_stale = True
+                    self._notify_update()
                 return
         else:
             return
